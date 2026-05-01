@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI Plan Comparison 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f3; color: #1a1a18; line-height: 1.6; }
+  header { background: #fff; border-bottom: 1px solid #e5e5e0; padding: 1.5rem 2rem; position: sticky; top: 0; z-index: 100; }
+  header h1 { font-size: 1.25rem; font-weight: 500; }
+  header p { font-size: 0.8rem; color: #888; margin-top: 2px; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+  .tab { padding: 7px 16px; font-size: 0.8rem; border-radius: 8px; border: 1px solid #d5d5d0; background: transparent; color: #333; cursor: pointer; transition: all 0.15s; }
+  .tab:hover { background: #f0efea; }
+  .tab.active { background: #1a1a18; color: #fff; border-color: #1a1a18; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e5e5e0; border-radius: 12px; padding: 1.1rem 1.25rem; border-top-width: 3px; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; border: 1px solid; }
+  .card-title { font-size: 0.9rem; font-weight: 500; }
+  .card ul { list-style: none; }
+  .card ul li { font-size: 0.8rem; color: #555; line-height: 1.6; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #f0efea; }
+  .card ul li:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  footer { text-align: center; font-size: 0.75rem; color: #aaa; padding: 2rem; margin-top: 1rem; }
+
+  .claude-card  { border-top-color: #9b8ff0; }
+  .gemini-card  { border-top-color: #5ea8e0; }
+  .chatgpt-card { border-top-color: #82bf44; }
+  .perplexity-card { border-top-color: #f0a030; }
+
+  .claude-avatar  { background: #f0eefe; border-color: #9b8ff0; color: #534AB7; }
+  .gemini-avatar  { background: #e6f3fb; border-color: #5ea8e0; color: #185FA5; }
+  .chatgpt-avatar { background: #eaf3de; border-color: #82bf44; color: #3B6D11; }
+  .perplexity-avatar { background: #fff3e0; border-color: #f0a030; color: #854F0B; }
+
+  .section-label { font-size: 1rem; font-weight: 500; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .tabs { gap: 6px; }
+    .tab { font-size: 0.75rem; padding: 6px 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Free AI Plan Comparison</h1>
+  <p>Claude · Gemini · ChatGPT · Perplexity — March 2026</p>
+</header>
+
+<div class="container">
+  <div class="tabs" id="tabs"></div>
+  <div class="section-label" id="section-label"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>Limits are approximate and subject to change. Always verify on each platform's official help center.</footer>
+
+<script>
+const tools = ["Claude","Gemini","ChatGPT","Perplexity"];
+const slugs = { Claude:"claude", Gemini:"gemini", ChatGPT:"chatgpt", Perplexity:"perplexity" };
+const initials = { Claude:"C", Gemini:"G", ChatGPT:"GP", Perplexity:"P" };
+
+const categories = [
+  { id:"usage", label:"⏱ Daily Usage Limits", rows:{
+    Claude:["You get a 'conversation budget' that resets every 5 hours — not a strict daily number. Short, simple messages use less budget; uploading files or having long back-and-forth chats drains it much faster.","Think of it like a data cap: one long document analysis might cost as much as 10 quick questions. Once you hit the cap, you wait for the timer to reset before chatting again.","Estimate: roughly 40 short messages before hitting the limit — fewer if you're doing heavy work."],
+    Gemini:["Gemini doesn't show you a fixed number of messages remaining. Instead, Google quietly adjusts how much you can use based on how busy their servers are at that moment — so your experience can vary day to day.","The default (fast) model has generous limits. But if you want the smarter 'Pro' or 'Thinking' versions, those run out more quickly. When they do, Gemini automatically drops back to the basic fast model mid-conversation.","Practical effect: you might get an hour of deep research one day and hit a wall after 20 minutes the next — depending on global demand."],
+    ChatGPT:["You get exactly 10 messages with the full-power GPT-5.2 model every 5 hours. After those 10, ChatGPT doesn't stop — it quietly switches you to a lighter 'Mini' model. You can keep chatting, but answers become shorter and less detailed.","The Mini fallback is unlimited, so you're never fully locked out. But the quality difference is noticeable for complex questions.","Also: image generation is a separate bucket — you get 2–3 free image creations per day on a 24-hour reset."],
+    Perplexity:["Basic searches (regular questions) are completely unlimited — no cap, no waiting. This makes Perplexity the most accessible free tier for day-to-day lookups.","However, 'Pro Searches' — which use deeper AI reasoning and more sources — are rationed. You get a small daily allotment (roughly 5 per day) before being prompted to upgrade.","Deep Research mode (multi-step reports) is also limited but available for free with a daily quota. All limits reset at midnight UTC."]
+  }},
+  { id:"model", label:"🧠 Model & Accuracy", rows:{
+    Claude:["Free users get Claude Sonnet 4.5 — not a watered-down version, but the same capable model most paid users interact with daily. It's especially strong at understanding long, nuanced text.","The context window is 200,000 tokens — meaning Claude can read and reason over roughly 150,000 words in one go. That's enough for entire books, long codebases, or detailed research documents without losing track of earlier content.","Best accuracy for: careful writing, code generation, summarizing lengthy documents, and multi-step reasoning. Not ideal for tasks needing real-time internet data."],
+    Gemini:["The default model is Gemini 2.5 Flash — optimized for speed and everyday questions. You also get limited access to the smarter 2.5 Pro model, which handles complex reasoning better but has a daily cap.","A key advantage: Gemini can search Google in real time before answering. This means it can give you accurate, up-to-date answers on news, prices, recent events, and other fast-changing information that other AIs might get wrong.","Gemini also accepts images, audio, and even video as inputs — making it the most versatile free tool for mixed-media tasks. Accuracy can vary more than Claude for pure text reasoning."],
+    ChatGPT:["Within your first 10 messages, you're talking to GPT-5.2 Instant — a powerful, well-rounded model good at most tasks. After those 10 messages, you're switched to GPT-5.2 Mini automatically, with no warning.","Mini is noticeably less capable: it gives shorter answers, misses nuance, and struggles with complex multi-step questions. If you're mid-project when the switch happens, you may not realize your answers got worse.","ChatGPT is strong for general knowledge, structured formats (lists, tables, emails), and creative brainstorming. It's less reliable than Perplexity for real-time factual accuracy since it doesn't always cite sources."],
+    Perplexity:["On the free plan, Perplexity automatically picks a lightweight AI model for you — not the premium ones (like GPT-5 or Claude). This limits its reasoning depth, but the bigger strength is that it always searches the live web before answering.","Every response comes with numbered citations linking to the actual sources it used. This makes it easy to double-check facts, trace where information came from, and trust the answer more.","It's more like a smart, AI-powered search engine than a traditional chatbot. Great for factual questions, research, and current events — but not suited for creative writing, coding, or extended conversations."]
+  }},
+  { id:"features", label:"🔧 Integrated Modes & Features", rows:{
+    Claude:["Projects let you create a persistent workspace where Claude remembers context across separate conversations — like a shared folder where every chat knows your background info. Artifacts let Claude generate documents, code files, or visual outputs you can save and edit.","App connectors link Claude to tools you already use (Notion, Slack, Google Workspace, Figma) so it can reference your real files and context. Web search is also included for free.","What's NOT free: the most powerful Opus model, extended 'deep thinking' mode, and Claude Code (the terminal-based coding agent). Those require a paid plan."],
+    Gemini:["Deep Research is Gemini's most powerful free feature — it breaks a complex question into sub-questions, searches multiple sources, and writes a structured multi-page report. Free users get a limited number of these per day.","Gemini Live is a real-time voice conversation mode — you can speak to Gemini naturally and interrupt it, like a phone call. Canvas is a built-in document editor where Gemini writes and you can edit side by side.","Important caveat: AI features inside Gmail, Docs, Sheets, and Slides are NOT included in the free consumer plan. Those require a paid Google Workspace upgrade. The free Gemini app is separate from those."],
+    ChatGPT:["Web browsing is included — ChatGPT can look things up online when needed (though it doesn't always do so automatically). You can upload images and have ChatGPT describe, analyze, or answer questions about them.","The GPT Store gives you access to thousands of specialized 'GPTs' — pre-configured versions of ChatGPT built for specific tasks like coding, cooking, language learning, etc. Many of these are free to use.","What's NOT free: Deep Research (multi-source reports), advanced voice mode, Sora video generation, and o3 reasoning model access. Also, OpenAI is rolling out ads on the free tier in some countries."],
+    Perplexity:["Every single search automatically pulls from the live web and shows you the sources it used — this is baked into every answer, not a special mode. You can follow up with questions and it maintains context across the conversation.","Spaces are like shareable research folders where you can group related searches. Search history lets you revisit past queries. Basic file uploads (e.g., a PDF) are allowed but with strict size and quantity limits.","What's NOT free: Perplexity Labs (for building mini apps or dashboards from your research), image/video generation, Research mode (extended multi-step reports), and access to premium AI models. These all require a paid Pro or Max plan."]
+  }},
+  { id:"pros", label:"✅ Pros", rows:{
+    Claude:["Largest free context window (200K tokens) — can handle entire books or long codebases in one session.","Projects and Artifacts now available for free since February 2026 — great for structured work.","High-quality, nuanced writing and code generation. Feels the most 'thoughtful' of the four in its responses."],
+    Gemini:["Deep Research available even on free (with daily limits) — the only free AI that generates structured multi-page reports.","Tight integration with Google Search means answers are grounded in real-time web data by default.","Most versatile multimodal support: accepts text, images, audio, and video as input."],
+    ChatGPT:["Never fully locks you out — unlimited fallback to Mini model after the 10-message cap.","Image generation included free (2–3 per day) — no other platform in this group offers this for free.","Huge ecosystem: thousands of GPTs in the store, wide plugin support, broadest range of use cases."],
+    Perplexity:["Unlimited basic searches — no hard daily cap. Best for high-volume, quick lookups.","Every answer includes numbered citations to real sources — the most transparent and fact-checkable of the four.","Best tool for structured, sourced research. Feels more like a research assistant than a chatbot."]
+  }},
+  { id:"cons", label:"⚠️ Cons", rows:{
+    Claude:["Hits its usage limit fastest of the four for heavy users — the 5-hour cap can feel tight during intensive work.","No access to the Opus model, extended thinking, or Claude Code on the free tier.","Conversations used for model training by default — requires a paid plan to opt out."],
+    Gemini:["Unpredictable dynamic limits — you never know exactly how much quota you have, making it hard to plan around.","Pro model access inconsistent; varies by region and server load. Free-tier quality feels uneven.","Full Google Workspace AI features (Gmail, Docs, Sheets) require a separate paid plan — not included here."],
+    ChatGPT:["Steep and silent quality drop after 10 messages — switching to Mini with no clear warning is a hidden risk for important work.","Ads are being rolled out on the free tier in some countries, a trade-off not seen on the other platforms.","No Deep Research or advanced reasoning models (o3) on the free tier."],
+    Perplexity:["No access to premium AI models — the free tier uses lightweight models only, limiting reasoning depth.","No creative or generative features: no image generation, no video, no code execution.","Limited file analysis and no Labs access — deeper workflows all require paid plans."]
+  }},
+  { id:"risks", label:"🔒 Privacy & Risks", rows:{
+    Claude:["By default on the free plan, your conversations may be used to train Anthropic's future AI models. Human reviewers at Anthropic could read your chats. Paid users (Pro and above) can opt out of this.","There's no guaranteed automatic deletion of your chat history. If you share sensitive personal or business information, it could be stored indefinitely. Treat it like emailing a company — don't share anything you'd be uncomfortable with a stranger reading.","Claude products are ad-free — Anthropic doesn't sell ad space or let advertisers influence responses. The main risk is data retention, not commercial targeting."],
+    Gemini:["Your Gemini conversations are linked to your Google Account, which means they become part of Google's broader view of you — alongside your searches, Gmail, Maps history, and more. Google can use this data to improve its products.","Human reviewers at Google may read samples of conversations to check for safety issues. You can turn this off in your Google Account settings under 'Gemini Apps Activity', but it requires manually navigating the privacy dashboard.","The biggest risk is ecosystem lock-in: the more you rely on Gemini's Google integrations, the harder it becomes to switch to a different AI tool later."],
+    ChatGPT:["Conversations are used to train OpenAI's models by default. You can opt out in Settings → Data Controls → 'Improve the model for everyone' — turning this off doesn't change how ChatGPT works for you.","OpenAI's terms give it broad rights to use free-tier data. The introduction of ads on the free tier also means your usage patterns could eventually inform commercial targeting.","A practical risk: the quality drop after 10 messages (when it switches to Mini) can be invisible. You might act on lower-quality answers without knowing the model changed."],
+    Perplexity:["Perplexity's privacy policy is less detailed and transparent than those of Google, OpenAI, or Anthropic. It's less clear exactly how long your data is stored, who can access it, or how it's used beyond improving the product.","Your search queries and full conversation history are stored by default. Since Perplexity relies on third-party AI models, your queries may also pass through those companies' systems.","For casual research this is low risk — but for sensitive professional or personal research (legal, medical, financial), you should be aware that your questions are visible to multiple parties, not just Perplexity."]
+  }},
+  { id:"usecases", label:"🎯 Best Use Cases", rows:{
+    Claude:["Long document analysis, essays, technical writing — anything that requires holding a lot of context in mind at once.","Coding assistance and debugging, especially for longer or more complex projects.","Students and developers doing light-to-moderate daily work who prioritize response quality over volume."],
+    Gemini:["Research tasks requiring up-to-date web information — news, prices, recent events, current statistics.","Multimodal tasks that combine images, voice, or video with text-based questions.","Google ecosystem users who want AI-assisted drafting built around Gmail, Drive, and Search."],
+    ChatGPT:["Quick Q&A, brainstorming, and casual daily tasks where hitting limits occasionally is acceptable.","Image understanding: analyzing photos, screenshots, and documents visually.","Users who want a broad ecosystem — plugins, specialized GPTs, and a wide range of integrations."],
+    Perplexity:["Fact-checking, academic research, and news summaries where source citations are essential.","Professional research tasks: market research, competitor analysis, literature reviews.","Anyone whose primary need is verified, sourced information delivered quickly and clearly."]
+  }},
+  { id:"environment", label:"🌍 Environmental Impact", rows:{
+    Claude:["Anthropic has not published per-query energy figures or any verified emissions data (no Scope 1, 2, or 3 disclosures as of March 2026). This makes it the least transparent of the four platforms on environmental impact.","Claude runs on Google Cloud infrastructure, which claims carbon neutrality and matches 100% of energy use with renewables. So while Anthropic itself has no formal climate targets, the servers powering Claude benefit from Google's green energy commitments.","In early 2026, Anthropic pledged to cover 100% of the grid upgrade costs caused by its data centres and committed to power curtailment systems during peak demand — an acknowledgement of its growing energy footprint, but not yet a net-zero commitment."],
+    Gemini:["Google has published the most detailed per-query figures of any AI company: a typical Gemini text prompt uses about 0.24 watt-hours of energy and emits roughly 0.03 grams of CO₂ — equivalent to watching TV for less than nine seconds. This is the lowest published figure among the four platforms.","Google achieved a 33x reduction in energy per prompt over one year (2024–2025) through efficiency gains in hardware and model architecture. It has committed to running on 24/7 carbon-free energy by 2030, the most ambitious clean energy target in this group.","Even so, Gemini's rapid growth means total energy use is rising even as per-query efficiency improves. Water consumption for data centre cooling is also a growing concern — each prompt uses roughly 0.26 millilitres of water."],
+    ChatGPT:["OpenAI CEO Sam Altman stated in June 2025 that a typical ChatGPT query uses about 0.34 watt-hours — roughly equivalent to running a laptop for a few minutes, or about 10x more than a basic Google search. At 700+ million weekly users, this adds up significantly at scale.","OpenAI runs on Microsoft Azure, which has been carbon-neutral since 2012. About 50% of OpenAI's data centre operations ran on renewables as of 2024, up from near zero in 2020. OpenAI has stated a goal of carbon neutrality by 2030 but has published no verified emissions figures.","The $500 billion Stargate data centre project plans to use solar, wind, and small nuclear reactors, but will also rely on natural gas in the near term. Projected to eventually consume as much electricity as a small nation."],
+    Perplexity:["Perplexity has the highest estimated per-query footprint of the four tools. Because it searches the live web before every answer — running multiple searches, fetching pages, and then generating a response — each query requires more computational steps than a standard chatbot reply.","One industry study estimated Perplexity produces around 4 grams of CO₂ per query, compared to roughly 3.5g for Claude and 4.3g for ChatGPT (older GPT-4 era figures). Simpler queries cost less; complex multi-source searches cost more.","Perplexity has made no public sustainability commitments or emissions disclosures as of March 2026. Its footprint depends on its cloud providers' energy mixes, which Perplexity itself does not disclose."]
+  }},
+  { id:"ownership", label:"🏢 Ownership & Worth", rows:{
+    Claude:["Made by Anthropic — a private company founded in 2021 by Dario and Daniela Amodei and other former OpenAI researchers. Not a B Corp, but structured as a Public Benefit Corporation (PBC) in Delaware, which legally requires the company to balance profit with broader societal benefit.","Major backers: Amazon has invested over $4 billion; Google has invested over $3 billion for roughly a 14% stake. Neither owns or controls Anthropic — it remains independently run with a safety-focused mission.","Current valuation: approximately $380 billion on the private secondary market (March 2026). Not publicly traded. No IPO announced."],
+    Gemini:["Gemini is a product of Google, which is wholly owned by Alphabet Inc. — a publicly traded company on NASDAQ (ticker: GOOGL). When you use Gemini, you are using a Google product, and Google is 100% owned by Alphabet.","Alphabet is not a B Corp. It is a conventional for-profit corporation. Co-founders Larry Page and Sergey Brin remain major shareholders. CEO Sundar Pichai runs both Google and Alphabet.","Current market cap: approximately $3.6 trillion as of March 2026, making Alphabet the 3rd most valuable public company in the world — by far the largest and most financially powerful company in this comparison."],
+    ChatGPT:["Made by OpenAI — a uniquely structured private company. It started as a nonprofit in 2015, created a 'capped-profit' subsidiary in 2019, and restructured again in October 2025 into a Public Benefit Corporation (OpenAI Group PBC), still controlled by the nonprofit OpenAI Foundation.","Largest shareholder: Microsoft at ~27%, worth roughly $135 billion of OpenAI's value. The OpenAI Foundation holds equity valued at ~$130 billion. CEO Sam Altman unusually holds 0% equity. OpenAI is not a B Corp.","Current valuation: approximately $730 billion (February 2026). Despite this, OpenAI is projected to lose $14 billion in 2026. An IPO is planned, possibly as early as late 2026, at a potential $1 trillion valuation."],
+    Perplexity:["Made by Perplexity AI, Inc. — a small, fast-growing private startup founded in August 2022 by Aravind Srinivas, Denis Yarats, Johnny Ho, and Andy Konwinski, all with backgrounds at Google, OpenAI, Meta, and DeepMind.","Key investors include Accel, SoftBank Vision Fund, Nvidia, Jeff Bezos (personally), and IVP. Total funding raised is approximately $1.5 billion. Perplexity is not a B Corp and has no special nonprofit or public-benefit structure.","Current valuation: approximately $21 billion (early 2026), up from $520 million at the start of 2024 — a 40x increase in two years. Currently facing active copyright lawsuits from Dow Jones, BBC, and The New York Times."]
+  }}
+];
+
+let active = "usage";
+
+function render() {
+  const cat = categories.find(c => c.id === active);
+  document.getElementById("section-label").textContent = cat.label;
+
+  document.getElementById("tabs").innerHTML = categories.map(c =>
+    `<button class="tab${c.id===active?' active':''}" onclick="setTab('${c.id}')">${c.label}</button>`
+  ).join("");
+
+  document.getElementById("grid").innerHTML = tools.map(tool => {
+    const items = cat.rows[tool];
+    const s = slugs[tool];
+    return `<div class="card ${s}-card">
+      <div class="card-header">
+        <div class="avatar ${s}-avatar">${initials[tool]}</div>
+        <span class="card-title">${tool}</span>
+      </div>
+      <ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>
+    </div>`;
+  }).join("");
+}
+
+function setTab(id) { active = id; render(); }
+render();
+</script>
+</body>
+</html>
